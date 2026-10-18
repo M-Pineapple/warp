@@ -7,6 +7,7 @@ pub(super) mod close;
 pub(super) mod layout;
 pub(super) mod metadata;
 pub(super) mod metadata_config;
+pub(super) mod screen;
 pub(super) mod settings_surfaces;
 
 /// Standard acknowledgement payload shared by mutation handlers.

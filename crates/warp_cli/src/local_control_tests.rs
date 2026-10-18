@@ -402,6 +402,10 @@ fn retained_action_examples() -> Vec<(ActionKind, Vec<&'static str>)> {
             ActionKind::PaneResetName,
             vec!["warpctrl", "pane", "reset-name"],
         ),
+        (
+            ActionKind::PaneReadScreen,
+            vec!["warpctrl", "pane", "read-screen", "--scrollback-lines", "5"],
+        ),
         (ActionKind::SessionList, vec!["warpctrl", "session", "list"]),
         (
             ActionKind::SessionInspect,
@@ -427,6 +431,10 @@ fn retained_action_examples() -> Vec<(ActionKind, Vec<&'static str>)> {
         (
             ActionKind::InputReplace,
             vec!["warpctrl", "input", "replace", "hello"],
+        ),
+        (
+            ActionKind::InputSendKeys,
+            vec!["warpctrl", "input", "send-keys", "--submit", "echo hi"],
         ),
         (ActionKind::ThemeList, vec!["warpctrl", "theme", "list"]),
         (ActionKind::ThemeGet, vec!["warpctrl", "theme", "get"]),
@@ -637,6 +645,7 @@ fn parsed_action_kind(command: &ControlCommand) -> Option<ActionKind> {
             PaneCommand::Close(_) => Some(ActionKind::PaneClose),
             PaneCommand::Rename(_) => Some(ActionKind::PaneRename),
             PaneCommand::ResetName(_) => Some(ActionKind::PaneResetName),
+            PaneCommand::ReadScreen(_) => Some(ActionKind::PaneReadScreen),
         },
         ControlCommand::Session(command) => match command {
             SessionCommand::List(_) => Some(ActionKind::SessionList),
@@ -649,6 +658,7 @@ fn parsed_action_kind(command: &ControlCommand) -> Option<ActionKind> {
         ControlCommand::Input(command) => match command {
             InputCommand::Insert(_) => Some(ActionKind::InputInsert),
             InputCommand::Replace(_) => Some(ActionKind::InputReplace),
+            InputCommand::SendKeys(_) => Some(ActionKind::InputSendKeys),
         },
         ControlCommand::Theme(command) => match command {
             ThemeCommand::List(_) => Some(ActionKind::ThemeList),

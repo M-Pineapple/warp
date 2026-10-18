@@ -3,6 +3,17 @@ use serde::{Deserialize, Serialize};
 
 pub const PROTOCOL_VERSION: u32 = 1;
 
+/// Whether an action reads Warp state or changes it.
+///
+/// Credentials stay exact-action grants. This classification tells a caller
+/// which grants only observe a pane.
+#[derive(Debug, Copy, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ActionAccess {
+    Read,
+    Write,
+}
+
 /// Level of Warp hierarchy or orthogonal product noun an action targets.
 #[derive(Debug, Copy, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -50,6 +61,8 @@ pub enum ActionParameterSpec {
     Resize,
     TabActivate,
     TabClose,
+    ScreenRead,
+    SendKeys,
     TabCreate,
     Text,
     ThemeName,
@@ -71,6 +84,7 @@ pub enum ActionResultSpec {
     SettingList,
     SettingValue,
     SurfaceList,
+    ScreenText,
     TargetList,
     TargetMetadata,
     ThemeList,
@@ -86,6 +100,7 @@ pub struct ActionMetadata {
     pub target_scope: TargetScope,
     pub parameter_spec: ActionParameterSpec,
     pub result_spec: ActionResultSpec,
+    pub access: ActionAccess,
 }
 
 #[derive(Debug, Copy, Clone, PartialEq, Eq)]
@@ -133,6 +148,7 @@ macro_rules! define_action_catalog {
                     target_scope: spec.target_scope,
                     parameter_spec: spec.parameter_spec,
                     result_spec: spec.result_spec,
+                    access: self.access(),
                 }
             }
 
@@ -215,6 +231,7 @@ define_action_catalog! {
         PaneClose => { name: "pane.close", status: Implemented, target: Pane, params: None, result: Acknowledgement },
         PaneRename => { name: "pane.rename", status: Implemented, target: Pane, params: Rename, result: Acknowledgement },
         PaneResetName => { name: "pane.reset_name", status: Implemented, target: Pane, params: None, result: Acknowledgement },
+        PaneReadScreen => { name: "pane.read_screen", status: Implemented, target: Pane, params: ScreenRead, result: ScreenText },
     }
 
     session {
@@ -229,6 +246,7 @@ define_action_catalog! {
     input {
         InputInsert => { name: "input.insert", status: Implemented, target: Input, params: Text, result: Acknowledgement },
         InputReplace => { name: "input.replace", status: Implemented, target: Input, params: Text, result: Acknowledgement },
+        InputSendKeys => { name: "input.send_keys", status: Implemented, target: Input, params: SendKeys, result: Acknowledgement },
     }
 
     theme {
@@ -292,5 +310,99 @@ define_action_catalog! {
 
     file {
         FileOpen => { name: "file.open", status: Implemented, target: File, params: FileOpen, result: Acknowledgement },
+    }
+}
+
+impl ActionKind {
+    /// Classifies the action for callers. Grants remain exact-action credentials.
+    pub fn access(self) -> ActionAccess {
+        match self {
+            Self::InstanceList
+            | Self::InstanceInspect
+            | Self::AppPing
+            | Self::AppVersion
+            | Self::AppActive
+            | Self::CapabilityList
+            | Self::CapabilityInspect
+            | Self::WindowList
+            | Self::WindowInspect
+            | Self::TabList
+            | Self::TabInspect
+            | Self::PaneList
+            | Self::PaneInspect
+            | Self::PaneReadScreen
+            | Self::SessionList
+            | Self::SessionInspect
+            | Self::ThemeList
+            | Self::ThemeGet
+            | Self::AppearanceGet
+            | Self::SettingList
+            | Self::SettingGet
+            | Self::KeybindingList
+            | Self::KeybindingGet
+            | Self::ActionList
+            | Self::ActionInspect
+            | Self::SurfaceList => ActionAccess::Read,
+            Self::AppFocus
+            | Self::WindowCreate
+            | Self::WindowFocus
+            | Self::WindowClose
+            | Self::TabCreate
+            | Self::TabActivate
+            | Self::TabMove
+            | Self::TabClose
+            | Self::TabRename
+            | Self::TabResetName
+            | Self::TabColorSet
+            | Self::TabColorClear
+            | Self::PaneSplit
+            | Self::PaneFocus
+            | Self::PaneNavigate
+            | Self::PaneResize
+            | Self::PaneMaximize
+            | Self::PaneUnmaximize
+            | Self::PaneClose
+            | Self::PaneRename
+            | Self::PaneResetName
+            | Self::SessionActivate
+            | Self::SessionPrevious
+            | Self::SessionNext
+            | Self::SessionReopenClosed
+            | Self::InputInsert
+            | Self::InputReplace
+            | Self::InputSendKeys
+            | Self::ThemeSet
+            | Self::ThemeSystemSet
+            | Self::ThemeLightSet
+            | Self::ThemeDarkSet
+            | Self::AppearanceFontSizeIncrease
+            | Self::AppearanceFontSizeDecrease
+            | Self::AppearanceFontSizeReset
+            | Self::AppearanceZoomIncrease
+            | Self::AppearanceZoomDecrease
+            | Self::AppearanceZoomReset
+            | Self::SettingSet
+            | Self::SettingToggle
+            | Self::SurfaceSettingsOpen
+            | Self::SurfaceCommandPaletteOpen
+            | Self::SurfaceCommandSearchOpen
+            | Self::SurfaceThemePickerOpen
+            | Self::SurfaceKeybindingsOpen
+            | Self::SurfaceWarpDriveOpen
+            | Self::SurfaceWarpDriveToggle
+            | Self::SurfaceResourceCenterToggle
+            | Self::SurfaceAiAssistantToggle
+            | Self::SurfaceCodeReviewOpen
+            | Self::SurfaceCodeReviewToggle
+            | Self::SurfaceProjectExplorerOpen
+            | Self::SurfaceGlobalSearchOpen
+            | Self::SurfaceConversationListOpen
+            | Self::SurfaceLeftPanelToggle
+            | Self::SurfaceRightPanelToggle
+            | Self::SurfaceVerticalTabsOpen
+            | Self::SurfaceVerticalTabsToggle
+            | Self::SurfaceAgentManagementOpen
+            | Self::FileOpen => ActionAccess::Write,
+        }
     }
 }

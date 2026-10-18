@@ -4,8 +4,8 @@ use local_control::protocol::{
     Action, ActionKind, ActionNameParams, BindingNameParams, BooleanValueParams, ColorValueParams,
     ControlError, DirectionParams, EmptyParams, ErrorCode, FileOpenParams, KeyParams,
     KeyValueParams, PageQueryParams, QueryParams, RenameParams, RequestEnvelope, ResizeParams,
-    SettingListParams, TabActivateParams, TabActivationMode, TabCloseMode, TabCloseParams,
-    TabCreateParams, TextParams, ThemeNameParams,
+    ScreenReadParams, SendKeysParams, SettingListParams, TabActivateParams, TabActivationMode,
+    TabCloseMode, TabCloseParams, TabCreateParams, TextParams, ThemeNameParams,
 };
 use local_control::selection::select_instance;
 use serde::Serialize;
@@ -479,6 +479,14 @@ pub(super) fn run_pane_command(
             output_format,
         ),
         PaneCommand::ResetName(args) => run_action(args, ActionKind::PaneResetName, output_format),
+        PaneCommand::ReadScreen(args) => run_action_with_params(
+            args.target,
+            ActionKind::PaneReadScreen,
+            ScreenReadParams {
+                scrollback_lines: args.scrollback_lines,
+            },
+            output_format,
+        ),
     }
 }
 
@@ -535,6 +543,16 @@ pub(super) fn run_input_command(
             args.target,
             ActionKind::InputReplace,
             TextParams { text: args.text },
+            output_format,
+        ),
+        InputCommand::SendKeys(args) => run_action_with_params(
+            args.target,
+            ActionKind::InputSendKeys,
+            SendKeysParams {
+                text: args.text.unwrap_or_default(),
+                submit: args.submit,
+                keys: args.key,
+            },
             output_format,
         ),
     }

@@ -349,6 +349,11 @@ pub enum PaneCommand {
 
     /// Reset a pane name.
     ResetName(TargetArgs),
+
+    /// Read the visible terminal grid for a pane.
+    ///
+    /// When a full-screen program is active, the text is the alternate screen.
+    ReadScreen(ReadScreenArgs),
 }
 
 /// Commands that inspect local Warp sessions.
@@ -380,6 +385,9 @@ pub enum InputCommand {
 
     /// Replace the input buffer without submitting it.
     Replace(TextTargetArgs),
+
+    /// Write text and keys to a pane's PTY. Does not require focus.
+    SendKeys(SendKeysArgs),
 }
 
 #[derive(Debug, Clone, Subcommand)]
@@ -687,6 +695,35 @@ pub struct PaneResizeArgs {
 #[derive(Debug, Clone, Args)]
 pub struct TextTargetArgs {
     pub text: String,
+
+    #[command(flatten)]
+    pub target: TargetArgs,
+}
+
+#[derive(Debug, Clone, Args)]
+pub struct ReadScreenArgs {
+    /// Rows of scrollback to include above the visible grid.
+    #[arg(long = "scrollback-lines", default_value_t = 0)]
+    pub scrollback_lines: u32,
+
+    #[command(flatten)]
+    pub target: TargetArgs,
+}
+
+#[derive(Debug, Clone, Args)]
+pub struct SendKeysArgs {
+    /// Text written to the pane PTY. Newlines are sent as Enter.
+    pub text: Option<String>,
+
+    /// Send Enter after the text and keys.
+    #[arg(long = "submit")]
+    pub submit: bool,
+
+    /// Control key written after the text. Repeat to send several.
+    ///
+    /// Accepted names: enter, tab, escape, backspace, ctrl-c, ctrl-d, ctrl-z.
+    #[arg(long = "key")]
+    pub key: Vec<String>,
 
     #[command(flatten)]
     pub target: TargetArgs,

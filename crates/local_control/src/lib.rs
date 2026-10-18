@@ -12,7 +12,9 @@ pub mod selection;
 pub mod selectors;
 
 pub use auth::{AuthToken, CredentialGrant, CredentialRequest, ScopedCredential};
-pub use catalog::{ActionImplementationStatus, ActionKind, ActionMetadata, TargetScope};
+pub use catalog::{
+    ActionAccess, ActionImplementationStatus, ActionKind, ActionMetadata, TargetScope,
+};
 pub use discovery::{
     ControlEndpoint, CredentialBrokerReference, InstanceId, InstanceRecord, RegisteredInstance,
     discovery_dir,

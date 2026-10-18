@@ -2036,12 +2036,17 @@ impl TerminalModel {
         self.colors = colors;
     }
 
-    pub fn raw_grid_for_ref_tests(&self) -> &GridHandler {
+    /// Grid that is currently receiving terminal output.
+    pub fn active_grid_handler(&self) -> &GridHandler {
         if self.alt_screen_active {
             self.alt_screen.grid_handler()
         } else {
             self.block_list.active_block().grid_handler()
         }
+    }
+
+    pub fn raw_grid_for_ref_tests(&self) -> &GridHandler {
+        self.active_grid_handler()
     }
 
     pub fn alt_screen(&self) -> &AltScreen {
