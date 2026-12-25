@@ -19,12 +19,12 @@ Exact-action credentials are safety and intent mechanisms. They let a script or 
 - Authorize every action by its exact typed identity in the app bridge.
 - Route close actions through normal Warp close behavior so existing app warnings for unsaved files, running processes, and shared sessions remain authoritative.
 - Ensure the two input-staging commands (`input.insert`, `input.replace`) never submit the buffer. No other input actions exist.
-- Keep the action surface at exactly 84 allowlisted actions. The Block, Auth, Drive, and History families are entirely absent.
+- Keep the action surface at exactly 86 allowlisted actions. The Block, Auth, Drive, and History families are entirely absent.
 - Fail closed on platforms without owner-only discovery and authenticated broker transport.
 - Preserve deterministic targeting so a request never silently mutates or reads the wrong target.
 ## Honest same-user limitations
 The broker authenticates the connecting process's OS user through kernel peer credentials. It does not prove that the caller is the official `warpctrl` binary, Warp-signed code, or a human-approved invocation. When Scripting is enabled, any process running as the same OS user can:
-- Connect to the broker socket and request credentials for any of the 84 actions.
+- Connect to the broker socket and request credentials for any of the 86 actions.
 - Invoke `warpctrl` as a confused deputy.
 The architecture therefore provides a **meaningful hard boundary** against:
 - Other OS users.
@@ -98,7 +98,7 @@ Issuance flow:
 1. Client connects to the broker socket.
 2. Broker verifies peer UID.
 3. Client requests a credential naming one exact action.
-4. Broker checks Scripting is enabled and the action is in the 84-action catalog.
+4. Broker checks Scripting is enabled and the action is in the 86-action catalog.
 5. Broker mints a short-lived credential in memory.
 6. Client receives the credential.
 Constraints:
@@ -152,14 +152,14 @@ Rules:
 - Index selectors resolve to concrete IDs before execution.
 - Session-scoped requests against non-terminal panes return `target_state_conflict`.
 ## Input staging safety
-The two input commands (`input.insert`, `input.replace`) only stage text in the terminal input buffer. They never submit the buffer, press Enter, or execute a command. No other input actions (`input.get`, `input.clear`, `input.mode.set`, `input.run`) exist in the 84-action catalog. Tests must prove no submission occurs.
+`input.insert` and `input.replace` only stage text in the terminal input buffer. They never submit the buffer, press Enter, or execute a command. `input.send_keys` is separate: it writes bytes, including Enter and `ctrl-c`, to the target pane's PTY and does not require focus. It still needs the Scripting setting and an exact-action credential. `input.get`, `input.clear`, `input.mode.set`, and `input.run` are absent. Tests must prove `input.insert` and `input.replace` do not submit.
 ## Catalog boundary
-The catalog contains exactly 84 actions. The following families and actions are entirely absent:
+The catalog contains exactly 86 actions. `pane.read_screen` is a read action. The following families and actions are entirely absent:
 - The entire Block family (`block.list`, `block.inspect`, `block.output`).
 - The entire Auth family (`auth.status`, `auth.login`).
 - The entire Drive family (all `drive.*` actions).
 - The entire History family (`history.list`).
-- `input.get`, `input.clear`, `input.mode.set`, `input.run`, and any form of terminal command execution.
+- `input.get`, `input.clear`, `input.mode.set`, and `input.run`.
 - `shell` selection on `tab.create` / `window.create`, and any local-control path that spawns a caller-chosen shell binary.
 - `file.list` and any local file content operations beyond the `file.open` app-state intent.
 - Accepted-command submission and agent-prompt submission.
@@ -216,12 +216,12 @@ Avoid logging: bearer credentials, terminal output, command text, input buffer c
 ## Required controls before catalog expansion
 Before shipping each action family:
 - Scripting must be enabled for any request to succeed.
-- The action has a documented entry in the 84-action catalog.
+- The action has a documented entry in the 86-action catalog.
 - The bridge verifies the credential grants that exact action.
 - Ambiguous, missing, and stale targets return structured errors.
 - Close actions flow through normal Warp close behavior.
-- Input actions never submit the buffer.
+- `input.insert` and `input.replace` never submit the buffer. `input.send_keys` writes to the PTY.
 - Tests cover the allowed path and the wrong-action-credential denial path.
 - Logs and errors do not expose credentials, terminal contents, or sensitive settings.
 - The Block, Auth, Drive, and History families remain absent from the catalog.
-- The catalog contains exactly 84 default-authorized actions.
+- The catalog contains exactly 86 default-authorized actions. `pane.read_screen` is classified read. Every other new or existing mutation is classified write. Credentials remain exact-action grants.

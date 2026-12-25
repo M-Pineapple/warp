@@ -109,6 +109,9 @@ pub(crate) fn handle(
         ActionKind::SessionReopenClosed => session_reopen_closed(instance_id, target, ctx),
         ActionKind::InputInsert => input_text(instance_id, action, params, target, false, ctx),
         ActionKind::InputReplace => input_text(instance_id, action, params, target, true, ctx),
+        ActionKind::InputSendKeys => {
+            super::screen::input_send_keys(instance_id, params, target, ctx)
+        }
         ActionKind::SurfaceSettingsOpen => surface_settings_open(instance_id, params, target, ctx),
         ActionKind::SurfaceCommandPaletteOpen => surface_palette_open(
             instance_id,

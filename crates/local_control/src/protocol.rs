@@ -4,8 +4,8 @@ use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
 pub use crate::catalog::{
-    ActionImplementationStatus, ActionKind, ActionMetadata, ActionParameterSpec, ActionResultSpec,
-    PROTOCOL_VERSION, TargetScope,
+    ActionAccess, ActionImplementationStatus, ActionKind, ActionMetadata, ActionParameterSpec,
+    ActionResultSpec, PROTOCOL_VERSION, TargetScope,
 };
 pub use crate::selectors::{
     PaneSelector, PaneTarget, SessionSelector, SessionTarget, TabSelector, TabTarget,
@@ -176,6 +176,32 @@ pub struct TabCreateParams {
 #[serde(deny_unknown_fields)]
 pub struct TextParams {
     pub text: String,
+}
+
+/// Parameters for `pane.read_screen`.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ScreenReadParams {
+    /// Rows of scrollback to include above the visible grid. `0` is the visible grid only.
+    #[serde(default)]
+    pub scrollback_lines: u32,
+}
+
+/// Parameters for `input.send_keys`.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SendKeysParams {
+    /// UTF-8 text written to the PTY. Newlines are sent as Enter (`CR`).
+    #[serde(default)]
+    pub text: String,
+    /// Append Enter when the encoded bytes do not already end with one.
+    #[serde(default)]
+    pub submit: bool,
+    /// Control keys written after `text`, in order.
+    ///
+    /// Accepted names: `enter`, `tab`, `escape`, `backspace`, `ctrl-c`, `ctrl-d`, `ctrl-z`.
+    #[serde(default)]
+    pub keys: Vec<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

@@ -10,7 +10,7 @@ use ::local_control::{
 use warpui::{Entity, ModelContext, SingletonEntity};
 
 use crate::local_control::handlers::{
-    app_state, close, metadata, metadata_config, settings_surfaces,
+    app_state, close, metadata, metadata_config, screen, settings_surfaces,
 };
 use crate::local_control::permissions::{
     ensure_action_allowed, ensure_feature_enabled, ensure_protocol_version,
@@ -100,6 +100,7 @@ impl LocalControlBridge {
             | ActionKind::SessionReopenClosed
             | ActionKind::InputInsert
             | ActionKind::InputReplace
+            | ActionKind::InputSendKeys
             | ActionKind::SurfaceSettingsOpen
             | ActionKind::SurfaceCommandPaletteOpen
             | ActionKind::SurfaceCommandSearchOpen
@@ -146,6 +147,9 @@ impl LocalControlBridge {
             }
             ActionKind::PaneList => metadata::pane_list(&request.target, ctx),
             ActionKind::PaneInspect => metadata::pane_inspect(&request.target, ctx),
+            ActionKind::PaneReadScreen => {
+                screen::pane_read_screen(&request.action.params, &request.target, ctx)
+            }
             ActionKind::PaneRename => metadata_config::pane_rename(
                 &self.instance_id,
                 &request.target,
